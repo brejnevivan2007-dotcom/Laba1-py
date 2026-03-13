@@ -1,18 +1,10 @@
-import inspect
-
-def analyser(func):
-    print(f"analyzing: {func.name}")
+def simple_inspect(func):
+    code = func.code
+    all_args = code.co_varnames[:code.co_argcount]
+    pos_count = code.co_argcount - (len(func.defaults) if func.defaults else 0)
     
-    signature = inspect.signature(func)
-    
-    for name, param in signature.parameters.items():
-        if param.kind == param.POSITIONAL_OR_KEYWORD:
-            if param.annotation != param.empty:
-                type = param.annotation.name
-            else:
-                type = "type not yet"
-            
-            print(f"name: {name}, type: {type}")
-def myFunction(name1: type, name2: type, name3: type):
-    pass
-analyser(myFunction)
+    return {
+        'function_name': func.name,
+        'positional_arguments': all_args[:pos_count],
+        'keyword_arguments': all_args[pos_count:]
+    }
